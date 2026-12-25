@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, forwardRef } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, forwardRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
@@ -21,7 +21,7 @@ import {
   createStudioRenderer,
   detectSoftwareGl,
 } from '../../three/webglUtils';
-import { useInViewport } from '../../hooks/useInViewport';
+import { useInViewport, useIsMobile } from '../../hooks/useInViewport';
 
 export interface ProjectedHotspot {
   id: string;
@@ -87,8 +87,15 @@ export const AnatomyViewer3D = forwardRef<AnatomyViewerHandle, AnatomyViewer3DPr
   ) {
     const mountRef = useRef<HTMLDivElement | null>(null);
     const inView = useInViewport(mountRef, '150px');
+    const isMobile = useIsMobile();
     const inViewRef = useRef(inView);
     inViewRef.current = inView;
+
+    const [loadState, setLoadState] = useState<'loading' | 'ready' | 'fallback'>('loading');
+    const shouldMountGl = !isMobile || inView;
+
+    const carConfigRef = useRef(carConfig);
+    carConfigRef.current = carConfig;
 
     const stateRef = useRef({
       mode,
@@ -160,53 +167,77 @@ export const AnatomyViewer3D = forwardRef<AnatomyViewerHandle, AnatomyViewer3DPr
         camGoalRef.current = { pos: target.clone().add(offset), target };
       },
       resetCamera: () => {
+        const container = mountRef.current;
+        const portrait = container ? container.clientWidth / Math.max(1, container.clientHeight) < 0.85 : isMobile;
+        const scale = portrait ? 1.32 : 1;
         camGoalRef.current = {
-          pos: new THREE.Vector3(4.5, 1.65, 4.4),
+          pos: new THREE.Vector3(4.5 * scale, 1.65 * (portrait ? 1.15 : 1), 4.4 * scale),
           target: new THREE.Vector3(0, 0.6, 0),
         };
       },
     }));
 
     useEffect(() => {
+      const container = mountRef.current;
+      const portrait = container ? container.clientWidth / Math.max(1, container.clientHeight) < 0.85 : isMobile;
+      const scale = portrait ? 1.3 : 1;
       if (mode === 'exterior') {
-        camGoalRef.current = { pos: new THREE.Vector3(4.5, 1.55, 4.6), target: new THREE.Vector3(0, 0.6, 0) };
+        camGoalRef.current = { pos: new THREE.Vector3(4.5 * scale, 1.55 * (portrait ? 1.12 : 1), 4.6 * scale), target: new THREE.Vector3(0, 0.6, 0) };
       } else if (mode === 'xray') {
-        camGoalRef.current = { pos: new THREE.Vector3(4.8, 1.85, 3.8), target: new THREE.Vector3(0, 0.6, 0) };
+        camGoalRef.current = { pos: new THREE.Vector3(4.8 * scale, 1.85 * (portrait ? 1.12 : 1), 3.8 * scale), target: new THREE.Vector3(0, 0.6, 0) };
       } else if (mode === 'exploded') {
-        camGoalRef.current = { pos: new THREE.Vector3(5.6, 2.35, 5.2), target: new THREE.Vector3(0, 0.72, 0) };
+        camGoalRef.current = { pos: new THREE.Vector3(5.6 * scale, 2.35 * (portrait ? 1.1 : 1), 5.2 * scale), target: new THREE.Vector3(0, 0.72, 0) };
       } else if (mode === 'engine') {
-        camGoalRef.current = { pos: new THREE.Vector3(1.55, 1.38, 2.15), target: new THREE.Vector3(0, 0.56, 1.3) };
+        camGoalRef.current = { pos: new THREE.Vector3(1.55 * scale, 1.38 * scale, 2.15 * scale), target: new THREE.Vector3(0, 0.56, 1.3) };
       } else if (mode === 'interior') {
         camGoalRef.current = { pos: new THREE.Vector3(0.36, 0.96, -0.05), target: new THREE.Vector3(0.24, 0.85, 1.1) };
       } else if (mode === 'cutaway') {
-        camGoalRef.current = { pos: new THREE.Vector3(4.8, 1.75, 2.3), target: new THREE.Vector3(0, 0.58, 0) };
+        camGoalRef.current = { pos: new THREE.Vector3(4.8 * scale, 1.75 * (portrait ? 1.12 : 1), 2.3 * scale), target: new THREE.Vector3(0, 0.58, 0) };
       }
-    }, [mode]);
+    }, [mode, isMobile]);
 
     useEffect(() => {
+      if (!shouldMountGl) return;
       const container = mountRef.current;
       if (!container) return;
 
+      setLoadState('loading');
       const isSoftwareGl = detectSoftwareGl();
-      const width = container.clientWidth || 1000;
-      const height = container.clientHeight || 620;
+      const width = container.clientWidth || window.innerWidth;
+      const height = container.clientHeight || window.innerHeight;
+      const aspect = width / Math.max(1, height);
+      const portrait = aspect < 0.85;
+
+      let renderer: THREE.WebGLRenderer;
+      try {
+        renderer = createStudioRenderer(width, height, { preserveDrawingBuffer: !isMobile });
+      } catch {
+        setLoadState('fallback');
+        return;
+      }
+      rendererRef.current = renderer;
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x070b12);
       sceneRef.current = scene;
 
-      const camera = new THREE.PerspectiveCamera(36, width / height, 0.08, 70);
-      camera.position.set(4.5, 1.6, 4.6);
+      const camera = new THREE.PerspectiveCamera(portrait ? 52 : 36, aspect, 0.08, 70);
+      const scale = portrait ? 1.3 : 1;
+      camera.position.set(4.5 * scale, 1.6 * (portrait ? 1.12 : 1), 4.6 * scale);
       cameraRef.current = camera;
 
-      const renderer = createStudioRenderer(width, height, { preserveDrawingBuffer: true });
-      rendererRef.current = renderer;
       container.appendChild(renderer.domElement);
+
+      const onContextLost = (e: Event) => {
+        e.preventDefault();
+        setLoadState('fallback');
+      };
+      renderer.domElement.addEventListener('webglcontextlost', onContextLost);
 
       const envTex = createStudioEnvironment(renderer);
       scene.environment = envTex;
 
-      const rig = createStudioLightRig(isSoftwareGl);
+      const rig = createStudioLightRig(isSoftwareGl || isMobile);
       scene.add(rig.group);
 
       const gridHelper = new THREE.GridHelper(18, 36, 0x1c69d4, 0x16243a);
@@ -218,7 +249,7 @@ export const AnatomyViewer3D = forwardRef<AnatomyViewerHandle, AnatomyViewer3DPr
         new THREE.MeshStandardMaterial({ color: 0x070b12, roughness: 0.36, metalness: 0.4 })
       );
       floor.rotation.x = -Math.PI / 2;
-      floor.receiveShadow = true;
+      floor.receiveShadow = !isSoftwareGl && !isMobile;
       scene.add(floor);
 
       const contactShadow = createContactShadowPlane(2.7, 5.4);
@@ -228,7 +259,7 @@ export const AnatomyViewer3D = forwardRef<AnatomyViewerHandle, AnatomyViewer3DPr
       controls.enableDamping = !isSoftwareGl;
       controls.dampingFactor = 0.07;
       controls.minDistance = 0.35;
-      controls.maxDistance = 12;
+      controls.maxDistance = 14;
       controls.maxPolarAngle = Math.PI * 0.49;
       controls.target.set(0, 0.6, 0);
       controls.addEventListener('start', () => {
@@ -254,18 +285,24 @@ export const AnatomyViewer3D = forwardRef<AnatomyViewerHandle, AnatomyViewer3DPr
       const globalClipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 2.5);
 
       let disposed = false;
-      createRealM4Instance(CAR_VARIANTS[0], !isSoftwareGl).then((inst) => {
-        if (disposed) {
-          inst.dispose();
-          return;
-        }
-        inst.applyPaint(carConfig.defaultPaint);
-        inst.applyWheel(carConfig.defaultWheel);
-        inst.applyCaliper(carConfig.defaultCaliper);
-        inst.applyDrlColor(carConfig.drlColor);
-        realCarRef.current = inst;
-        scene.add(inst.root);
-      });
+      createRealM4Instance(CAR_VARIANTS[0], !isSoftwareGl && !isMobile)
+        .then((inst) => {
+          if (disposed) {
+            inst.dispose();
+            return;
+          }
+          const cfg = carConfigRef.current;
+          inst.applyPaint(cfg.defaultPaint);
+          inst.applyWheel(cfg.defaultWheel);
+          inst.applyCaliper(cfg.defaultCaliper);
+          inst.applyDrlColor(cfg.drlColor);
+          realCarRef.current = inst;
+          scene.add(inst.root);
+          setLoadState('ready');
+        })
+        .catch(() => {
+          if (!disposed) setLoadState('fallback');
+        });
 
       // Click/Hover raycasting on real GLB meshes in Exploded mode
       const raycaster = new THREE.Raycaster();
@@ -286,9 +323,11 @@ export const AnatomyViewer3D = forwardRef<AnatomyViewerHandle, AnatomyViewer3DPr
 
       const onResize = () => {
         if (!container) return;
-        const w = container.clientWidth || 1000;
-        const h = container.clientHeight || 620;
-        camera.aspect = w / h;
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
+        const a = w / Math.max(1, h);
+        camera.aspect = a;
+        camera.fov = a < 0.85 ? 52 : 36;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
       };
@@ -437,6 +476,7 @@ export const AnatomyViewer3D = forwardRef<AnatomyViewerHandle, AnatomyViewer3DPr
         window.clearTimeout(frameId);
         window.removeEventListener('resize', onResize);
         renderer.domElement.removeEventListener('click', onClick);
+        renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
         controls.dispose();
         envTex.dispose();
         engMats.dispose();
@@ -453,8 +493,25 @@ export const AnatomyViewer3D = forwardRef<AnatomyViewerHandle, AnatomyViewer3DPr
           container.removeChild(renderer.domElement);
         }
       };
-    }, []);
+    }, [isMobile, shouldMountGl]);
 
-    return <div ref={mountRef} className="w-full h-full" />;
+    return (
+      <div ref={mountRef} className="relative w-full h-full">
+        {loadState !== 'ready' && mode !== 'engine' && (
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-[#070B12]">
+            <img
+              src="/assets/aistudio/image_d619de04.png"
+              alt="BMW M4 Competition anatomy preview"
+              className="w-full h-full object-contain opacity-45"
+            />
+            {loadState === 'loading' && (
+              <div className="absolute bottom-36 md:bottom-40 px-3 py-1 bg-black/80 border border-white/15 font-mono-tech text-[10px] tracking-[0.16em] uppercase text-white/80">
+                Loading 3D Anatomy...
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
   }
 );

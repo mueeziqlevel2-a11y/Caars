@@ -6,7 +6,7 @@ interface FooterSectionProps {
 
 export function FooterSection({ onNavigate }: FooterSectionProps) {
   return (
-    <footer className="relative w-full bg-[#060608] border-t border-white/[0.08] pt-20 pb-10 px-6 md:px-14 overflow-hidden">
+    <footer className="relative w-full bg-[#060608] border-t border-white/[0.08] pt-16 md:pt-20 pb-20 md:pb-16 px-4 sm:px-6 md:px-14 overflow-hidden">
       <div className="max-w-[1440px] mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-16 border-b border-white/[0.08]">
           <div className="md:col-span-5">
@@ -73,8 +73,23 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
           <div>
             © {new Date().getFullYear()} BMW M4 Competition Showcase · Prototype made by a <span className="text-white/90 font-semibold">FAST NUCES Student</span> · 3D model by SRT Performance™ (CC BY 4.0)
           </div>
-          <div className="font-mono-tech text-[11px] font-semibold tracking-[0.18em] uppercase text-[#1C69D4]">
-            Made by Mueez Ahmed
+          <div className="flex flex-col sm:items-end gap-1 shrink-0">
+            <a
+              href="https://mueez-80.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono-tech text-[11px] font-semibold tracking-[0.18em] uppercase text-[#1C69D4] hover:text-white transition-colors"
+            >
+              Made by Mueez Ahmed
+            </a>
+            <a
+              href="https://mueez-80.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono-tech text-[10px] tracking-[0.06em] text-white/60 hover:text-[#1C69D4] underline underline-offset-4 transition-colors"
+            >
+              https://mueez-80.netlify.app/
+            </a>
           </div>
         </div>
       </div>

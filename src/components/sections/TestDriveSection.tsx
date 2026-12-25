@@ -28,7 +28,7 @@ export function TestDriveSection() {
   return (
     <section
       id="test-drive"
-      className="relative w-full min-h-[82vh] flex items-center py-24 px-6 md:px-14 overflow-hidden border-t border-white/[0.06]"
+      className="relative w-full min-h-[82vh] flex items-center py-16 md:py-24 px-4 sm:px-6 md:px-14 overflow-hidden border-t border-white/[0.06]"
     >
       {/* Full-bleed twilight Nordschleife track backdrop */}
       <img
@@ -93,7 +93,7 @@ export function TestDriveSection() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder=" "
-                  className="peer w-full bg-transparent border-b border-white/25 py-2.5 text-sm text-white focus:border-[#1C69D4] focus:outline-none"
+                  className="peer w-full bg-transparent border-b border-white/25 py-2.5 text-base sm:text-sm text-white focus:border-[#1C69D4] focus:outline-none"
                 />
                 <label
                   htmlFor="td-name"
@@ -110,7 +110,7 @@ export function TestDriveSection() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder=" "
-                  className="peer w-full bg-transparent border-b border-white/25 py-2.5 text-sm text-white focus:border-[#1C69D4] focus:outline-none"
+                  className="peer w-full bg-transparent border-b border-white/25 py-2.5 text-base sm:text-sm text-white focus:border-[#1C69D4] focus:outline-none"
                 />
                 <label
                   htmlFor="td-email"
@@ -129,7 +129,7 @@ export function TestDriveSection() {
                     id="td-model"
                     value={model}
                     onChange={(e) => setModel(e.target.value as typeof model)}
-                    className="w-full bg-[#12151C] border border-white/15 px-3 py-2.5 text-xs text-white focus:border-[#1C69D4]"
+                    className="w-full min-h-[44px] bg-[#12151C] border border-white/15 px-3 py-2.5 text-base sm:text-xs text-white focus:border-[#1C69D4]"
                   >
                     {CAR_VARIANTS.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -148,7 +148,7 @@ export function TestDriveSection() {
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full bg-[#12151C] border border-white/15 px-3 py-2 text-xs text-white focus:border-[#1C69D4]"
+                    className="w-full min-h-[44px] bg-[#12151C] border border-white/15 px-3 py-2 text-base sm:text-xs text-white focus:border-[#1C69D4]"
                   />
                 </div>
               </div>

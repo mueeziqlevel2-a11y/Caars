@@ -31,19 +31,20 @@ export function createStudioRenderer(
   options?: { preserveDrawingBuffer?: boolean; alpha?: boolean }
 ): THREE.WebGLRenderer {
   const isSoftwareGl = detectSoftwareGl();
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
   const renderer = new THREE.WebGLRenderer({
-    antialias: !isSoftwareGl,
-    powerPreference: 'high-performance',
+    antialias: !isSoftwareGl && !isMobile,
+    powerPreference: isMobile ? 'default' : 'high-performance',
     preserveDrawingBuffer: options?.preserveDrawingBuffer ?? false,
     alpha: options?.alpha ?? false,
   });
   renderer.setSize(width, height);
-  // Cap DPR at 1.5 max for crisp 60fps performance across high-DPI laptop screens
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+  const maxDpr = isMobile ? 1.25 : 1.5;
+  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, maxDpr));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
-  renderer.shadowMap.enabled = !isSoftwareGl;
+  renderer.shadowMap.enabled = !isSoftwareGl && !isMobile;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled = true;
   return renderer;

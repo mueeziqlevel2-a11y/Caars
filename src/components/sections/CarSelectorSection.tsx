@@ -31,7 +31,7 @@ export function CarSelectorSection({
   return (
     <section
       id="lineup"
-      className="relative w-full min-h-screen bg-[#0A0A0C] flex flex-col justify-between py-20 md:py-24 overflow-hidden"
+      className="relative w-full min-h-[100svh] md:min-h-screen bg-[#0A0A0C] flex flex-col justify-between py-14 md:py-24 overflow-hidden"
     >
       {/* Dynamic subtle model tint glow behind carousel */}
       <div
@@ -42,7 +42,7 @@ export function CarSelectorSection({
       />
 
       {/* Section Header */}
-      <div className="relative z-10 px-6 md:px-14 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="relative z-10 px-4 sm:px-6 md:px-14 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p className="font-mono-tech text-[11px] tracking-[0.22em] uppercase text-[#1C69D4] mb-2">
             01. The M4 Lineup · Drag to Rotate
@@ -72,7 +72,7 @@ export function CarSelectorSection({
 
       {/* Full-Width 3D Carousel Turntable */}
       <div
-        className="relative z-10 w-full h-[52vh] min-h-[380px] max-h-[580px] my-4"
+        className="relative z-10 w-full h-[42svh] sm:h-[52vh] min-h-[290px] sm:min-h-[380px] max-h-[580px] my-3 md:my-4"
         data-cursor={dragging ? '◀ DRAG ▶' : 'DRAG'}
         onMouseEnter={() => onDragCursorChange('◀ DRAG ▶')}
         onMouseLeave={() => {
@@ -91,8 +91,8 @@ export function CarSelectorSection({
       </div>
 
       {/* Active Variant Details & Thumbnail Strip */}
-      <div className="relative z-10 px-6 md:px-14">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-white/10">
+      <div className="relative z-10 px-4 sm:px-6 md:px-14">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 md:gap-8 pb-6 md:pb-8 border-b border-white/10">
           <AnimatePresence mode="wait">
             <motion.div
               key={active.id}
@@ -138,7 +138,7 @@ export function CarSelectorSection({
             <MagneticButton
               onClick={() => onExploreAnatomy(active)}
               cursorLabel="EXPLORE"
-              className="px-7 py-3.5 bg-[#1C69D4] hover:bg-[#0653B6] text-white text-xs font-bold tracking-[0.1em] uppercase transition-colors whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto min-h-[44px] px-7 py-3.5 bg-[#1C69D4] hover:bg-[#0653B6] text-white text-xs font-bold tracking-[0.1em] uppercase transition-colors whitespace-nowrap shrink-0"
             >
               Explore Anatomy
             </MagneticButton>
@@ -146,14 +146,14 @@ export function CarSelectorSection({
         </div>
 
         {/* Bottom Model Strip with M Tricolor Progress Indicator */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 pt-6">
+        <div className="flex overflow-x-auto no-scrollbar md:grid md:grid-cols-5 gap-2.5 md:gap-3 pt-5 md:pt-6 pb-2 snap-x">
           {CAR_VARIANTS.map((variant, idx) => {
             const isActive = idx === activeIndex;
             return (
               <button
                 key={variant.id}
                 onClick={() => onSelectIndex(idx)}
-                className={`group text-left py-3 px-3 transition-colors border-t-2 ${
+                className={`group shrink-0 w-[148px] sm:w-[170px] md:w-auto snap-start min-h-[52px] text-left py-3 px-3 transition-colors border-t-2 ${
                   isActive
                     ? 'border-[#1C69D4] bg-white/[0.06] text-white'
                     : 'border-white/10 text-white/55 hover:text-white hover:bg-white/[0.03]'

@@ -38,7 +38,7 @@ export function ConfiguratorSection({ onBookConfigured }: ConfiguratorSectionPro
   return (
     <section
       id="configurator"
-      className="relative w-full min-h-screen bg-[#0D0E12] py-24 px-6 md:px-14 border-t border-white/[0.06]"
+      className="relative w-full min-h-[100svh] bg-[#0D0E12] py-16 md:py-24 px-4 sm:px-6 md:px-14 border-t border-white/[0.06]"
     >
       <div className="max-w-[1440px] mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
@@ -71,10 +71,10 @@ export function ConfiguratorSection({ onBookConfigured }: ConfiguratorSectionPro
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 items-stretch">
           {/* 3D Interactive Studio Stage */}
           <div
-            className="lg:col-span-8 relative min-h-[420px] lg:min-h-[580px] border border-white/10 bg-[#0B0C10] overflow-hidden"
+            className="lg:col-span-8 relative h-[40svh] min-h-[280px] sm:min-h-[420px] lg:h-auto lg:min-h-[580px] border border-white/10 bg-[#0B0C10] overflow-hidden"
             data-cursor="ORBIT"
           >
             <Configurator3D
@@ -90,7 +90,7 @@ export function ConfiguratorSection({ onBookConfigured }: ConfiguratorSectionPro
           </div>
 
           {/* Right Configuration Panel */}
-          <div className="lg:col-span-4 flex flex-col justify-between border border-white/10 bg-[#12141A] p-6 md:p-7">
+          <div className="lg:col-span-4 flex flex-col justify-between border border-white/10 bg-[#12141A] p-4 sm:p-6 md:p-7">
             <div className="space-y-7">
               {/* Paint Swatches */}
               <div>

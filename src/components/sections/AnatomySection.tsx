@@ -97,7 +97,7 @@ export function AnatomySection({
   return (
     <section
       id="anatomy"
-      className="relative w-full h-screen min-h-[700px] blueprint-grid overflow-hidden flex flex-col"
+      className="relative w-full h-[100svh] min-h-[600px] md:min-h-[700px] blueprint-grid overflow-hidden flex flex-col"
     >
       {/* Full-bleed 3D Anatomy Viewport */}
       <div className="absolute inset-0 z-0">
@@ -173,13 +173,13 @@ export function AnatomySection({
       )}
 
       {/* Top Overlay Header (minimal, never occludes center) */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-4 px-5 md:px-10 pt-20">
-        <div>
-          <div className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-[#1C69D4]">
-            02. Interactive Engineering Explorer · {selectedCar.code}
+      <div className="relative z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 px-3 sm:px-5 md:px-10 pt-16 md:pt-20">
+        <div className="min-w-0">
+          <div className="font-mono-tech text-[9px] sm:text-[10px] tracking-[0.16em] sm:tracking-[0.2em] uppercase text-[#1C69D4] truncate">
+            02. Engineering Explorer · {selectedCar.code}
           </div>
-          <div className="flex items-center gap-3 mt-1">
-            <h2 className="font-display text-xl md:text-2xl font-bold text-white">
+          <div className="flex items-center gap-2 sm:gap-3 mt-0.5 sm:mt-1">
+            <h2 className="font-display text-base sm:text-xl md:text-2xl font-bold text-white truncate">
               {selectedCar.name}
             </h2>
             <select
@@ -189,7 +189,7 @@ export function AnatomySection({
                 const found = CAR_VARIANTS.find((v) => v.id === e.target.value);
                 if (found) onSelectCar(found);
               }}
-              className="bg-black/80 border border-white/15 text-xs text-white px-2.5 py-1 font-mono-tech focus:border-[#1C69D4]"
+              className="shrink-0 bg-black/80 border border-white/15 text-[11px] sm:text-xs text-white px-2 py-1 font-mono-tech focus:border-[#1C69D4]"
             >
               {CAR_VARIANTS.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -200,10 +200,11 @@ export function AnatomySection({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setShowPartsTree((s) => !s)}
-            className={`px-3 py-2 text-xs font-medium border flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+            aria-label="Toggle assembly parts list"
+            className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 text-xs font-medium border flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
               showPartsTree
                 ? 'bg-[#1C69D4] border-[#1C69D4] text-white'
                 : 'bg-black/75 border-white/15 text-white/85 hover:border-white/40'
@@ -215,20 +216,21 @@ export function AnatomySection({
 
           <button
             onClick={() => setPhotoMode((p) => !p)}
-            className={`px-3 py-2 text-xs font-medium border flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+            aria-label={photoMode ? 'Exit photo mode' : 'Enter photo mode'}
+            className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 text-xs font-medium border flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
               photoMode
                 ? 'bg-white text-black border-white'
                 : 'bg-black/75 border-white/15 text-white/85 hover:border-white/40'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{photoMode ? 'Exit Photo' : 'Photo Mode'}</span>
+            <span className="hidden sm:inline">{photoMode ? 'Exit Photo' : 'Photo Mode'}</span>
           </button>
 
           <button
             onClick={() => viewerRef.current?.captureScreenshot()}
             aria-label="Capture PNG screenshot"
-            className="px-3 py-2 text-xs font-medium border bg-black/75 border-white/15 text-white/85 hover:border-[#1C69D4] flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[38px] px-2.5 sm:px-3 py-1.5 text-xs font-medium border bg-black/75 border-white/15 text-white/85 hover:border-[#1C69D4] flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Camera className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Screenshot</span>
@@ -236,16 +238,17 @@ export function AnatomySection({
 
           <button
             onClick={onBackToLineup}
-            className="px-3 py-2 text-xs font-medium border bg-black/75 border-white/15 text-white/80 hover:text-white whitespace-nowrap"
+            className="min-h-[38px] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium border bg-black/75 border-white/15 text-white/80 hover:text-white whitespace-nowrap shrink-0"
           >
-            Back to Lineup
+            <span className="hidden sm:inline">Back to Lineup</span>
+            <span className="sm:hidden">Lineup</span>
           </button>
         </div>
       </div>
 
       {/* On-demand Collapsible Parts Tree Drawer */}
       {showPartsTree && !photoMode && (
-        <aside className="absolute left-5 md:left-10 top-40 z-30 w-64 max-h-[54vh] overflow-y-auto bg-[#0A0E14]/92 border border-white/12 p-4">
+        <aside className="absolute left-3 right-3 sm:right-auto sm:left-5 md:left-10 top-[148px] sm:top-40 z-30 sm:w-64 max-h-[42svh] sm:max-h-[54vh] overflow-y-auto bg-[#0A0E14]/95 border border-white/12 p-4">
           <div className="flex items-center justify-between mb-3">
             <span className="font-mono-tech text-[10px] tracking-[0.18em] uppercase text-white/60">
               Assembly Tree
@@ -301,7 +304,7 @@ export function AnatomySection({
 
       {/* Contextual Active Hotspot or Part Spec Popup */}
       {(activePart || activeHotspot) && !photoMode && (
-        <div className="absolute right-5 md:right-10 top-40 z-30 w-72 bg-[#0A0E14]/92 border border-white/15 p-4">
+        <div className="absolute left-3 right-3 sm:left-auto sm:right-5 md:right-10 top-[148px] sm:top-40 z-30 sm:w-72 bg-[#0A0E14]/95 border border-white/15 p-3.5 sm:p-4">
           {activePart ? (
             <>
               <div className="flex items-center justify-between">
@@ -361,7 +364,7 @@ export function AnatomySection({
       )}
 
       {/* Unified Collapsible Bottom Control Dock (Zero Center Occlusion) */}
-      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[min(960px,94vw)] flex flex-col items-center">
+      <div className="absolute bottom-12 md:bottom-5 left-1/2 -translate-x-1/2 z-30 w-[min(960px,95vw)] flex flex-col items-center">
         <button
           onClick={() => setDockOpen((o) => !o)}
           className="mb-1.5 px-3 py-1 bg-black/80 border border-white/15 text-[10px] font-mono-tech uppercase tracking-[0.16em] text-white/75 hover:text-white flex items-center gap-1"

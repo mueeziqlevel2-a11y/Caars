@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { CAR_VARIANTS } from '../../data/cars';
 import { createRealM4Instance, type RealM4Instance } from '../../three/realM4Loader';
@@ -11,7 +11,7 @@ import {
   createStudioRenderer,
   detectSoftwareGl,
 } from '../../three/webglUtils';
-import { useInViewport } from '../../hooks/useInViewport';
+import { useInViewport, useIsMobile } from '../../hooks/useInViewport';
 
 interface CarSelector3DProps {
   activeIndex: number;
@@ -19,11 +19,6 @@ interface CarSelector3DProps {
   onDragStateChange?: (dragging: boolean) => void;
 }
 
-/**
- * Ultra-smooth 60fps real BMW M4 turntable carousel.
- * Uses 1 shared real GLB model with instant live paint/wheel/caliper/DRL morphing
- * and pointer drag + flick inertia + snap so switching variants has zero lag.
- */
 export function CarSelector3D({
   activeIndex,
   onSelectIndex,
@@ -31,6 +26,7 @@ export function CarSelector3D({
 }: CarSelector3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const inView = useInViewport(mountRef, '150px');
+  const isMobile = useIsMobile();
   const inViewRef = useRef(inView);
   inViewRef.current = inView;
 
@@ -42,7 +38,11 @@ export function CarSelector3D({
   onDragRef.current = onDragStateChange;
   const realCarRef = useRef<RealM4Instance | null>(null);
 
-  // Instantly swap paint / wheel / caliper / DRL when switching between the 5 M4 variants
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'fallback'>('loading');
+
+  // Unmount on mobile when off-screen so phones keep max 1 active WebGL context
+  const shouldMountGl = !isMobile || inView;
+
   useEffect(() => {
     const car = realCarRef.current;
     const v = CAR_VARIANTS[activeIndex];
@@ -54,34 +54,52 @@ export function CarSelector3D({
   }, [activeIndex]);
 
   useEffect(() => {
+    if (!shouldMountGl) return;
     const container = mountRef.current;
     if (!container) return;
 
+    setLoadState('loading');
+    let renderer: THREE.WebGLRenderer;
+    try {
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || 420;
+      renderer = createStudioRenderer(w, h);
+    } catch {
+      setLoadState('fallback');
+      return;
+    }
+
     const isSoftwareGl = detectSoftwareGl();
     const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || 500;
+    const height = container.clientHeight || 420;
+    const aspect = width / Math.max(1, height);
+    const portrait = aspect < 0.9;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b0c10);
-    scene.fog = new THREE.FogExp2(0x0b0c10, 0.048);
+    scene.fog = new THREE.FogExp2(0x0b0c10, 0.045);
 
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 60);
-    camera.position.set(0, 1.55, 6.2);
-    camera.lookAt(0, 0.58, 0);
+    const camera = new THREE.PerspectiveCamera(portrait ? 48 : 34, aspect, 0.1, 60);
+    camera.position.set(0, portrait ? 1.85 : 1.55, portrait ? 7.4 : 6.2);
+    camera.lookAt(0, 0.56, 0);
 
-    const renderer = createStudioRenderer(width, height);
     container.appendChild(renderer.domElement);
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setLoadState('fallback');
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
 
     const envTex = createStudioEnvironment(renderer);
     scene.environment = envTex;
 
-    const rig = createStudioLightRig(isSoftwareGl);
+    const rig = createStudioLightRig(isSoftwareGl || isMobile);
     scene.add(rig.group);
 
     const floor = createReflectiveStudioFloor(18);
     scene.add(floor);
 
-    // Sleek raised circular turntable plinth
     const plinth = new THREE.Mesh(
       new THREE.CylinderGeometry(3.05, 3.22, 0.08, 64),
       new THREE.MeshStandardMaterial({ color: 0x13161d, metalness: 0.65, roughness: 0.28 })
@@ -102,17 +120,26 @@ export function CarSelector3D({
     scene.add(contactShadow);
 
     let disposed = false;
-    createRealM4Instance(CAR_VARIANTS[activeIdxRef.current], !isSoftwareGl).then((inst) => {
-      if (disposed) {
-        inst.dispose();
-        return;
-      }
-      realCarRef.current = inst;
-      inst.root.rotation.y = 0.55;
-      scene.add(inst.root);
-    });
+    createRealM4Instance(CAR_VARIANTS[activeIdxRef.current], !isSoftwareGl && !isMobile)
+      .then((inst) => {
+        if (disposed) {
+          inst.dispose();
+          return;
+        }
+        const curV = CAR_VARIANTS[activeIdxRef.current];
+        inst.applyPaint(curV.defaultPaint);
+        inst.applyWheel(curV.defaultWheel);
+        inst.applyCaliper(curV.defaultCaliper);
+        inst.applyDrlColor(curV.drlColor);
+        realCarRef.current = inst;
+        inst.root.rotation.y = 0.55;
+        scene.add(inst.root);
+        setLoadState('ready');
+      })
+      .catch(() => {
+        if (!disposed) setLoadState('fallback');
+      });
 
-    // Pointer Drag controls (spin car freely + flick swipe to switch model)
     let dragging = false;
     let startX = 0;
     let lastX = 0;
@@ -134,8 +161,8 @@ export function CarSelector3D({
       if (!dragging) return;
       const dx = e.clientX - lastX;
       lastX = e.clientX;
-      targetRot += dx * 0.009;
-      spinVel = dx * 0.009;
+      targetRot += dx * 0.011;
+      spinVel = dx * 0.011;
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -148,9 +175,8 @@ export function CarSelector3D({
       }
       onDragRef.current?.(false);
 
-      // Strong horizontal swipe also steps carousel variant
       const totalDx = e.clientX - startX;
-      if (Math.abs(totalDx) > 190) {
+      if (Math.abs(totalDx) > 130) {
         const dir = totalDx < 0 ? 1 : -1;
         const n = CAR_VARIANTS.length;
         onSelectRef.current((activeIdxRef.current + dir + n) % n);
@@ -164,8 +190,11 @@ export function CarSelector3D({
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || 500;
-      camera.aspect = w / h;
+      const h = container.clientHeight || 420;
+      const a = w / Math.max(1, h);
+      camera.aspect = a;
+      camera.fov = a < 0.9 ? 48 : 34;
+      camera.position.z = a < 0.9 ? 7.4 : 6.2;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -180,7 +209,7 @@ export function CarSelector3D({
       if (disposed) return;
 
       if (!inViewRef.current) {
-        frameId = window.setTimeout(tick, 180);
+        frameId = window.setTimeout(tick, 200);
         return;
       }
 
@@ -193,7 +222,7 @@ export function CarSelector3D({
           targetRot += spinVel;
           spinVel *= 0.92;
         } else {
-          targetRot += dt * 0.22; // gentle showroom turntable glide
+          targetRot += dt * 0.24;
         }
       }
 
@@ -231,6 +260,7 @@ export function CarSelector3D({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('resize', onResize);
+      el.removeEventListener('webglcontextlost', onContextLost);
       envTex.dispose();
       realCarRef.current?.dispose();
       realCarRef.current = null;
@@ -239,7 +269,19 @@ export function CarSelector3D({
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [isMobile, shouldMountGl]);
 
-  return <div ref={mountRef} className="w-full h-full touch-pan-y select-none cursor-grab active:cursor-grabbing" />;
+  return (
+    <div ref={mountRef} className="relative w-full h-full touch-pan-y select-none cursor-grab active:cursor-grabbing">
+      {loadState !== 'ready' && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#0B0C10]">
+          <img
+            src="/assets/aistudio/image_d619de04.png"
+            alt={CAR_VARIANTS[activeIndex].name}
+            className="w-full h-full object-contain opacity-65"
+          />
+        </div>
+      )}
+    </div>
+  );
 }

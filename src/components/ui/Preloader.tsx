@@ -127,7 +127,12 @@ export function Preloader({ ready, onComplete }: PreloaderProps) {
 
           {/* Prominent Preloader Credit: Made by Mueez Ahmed */}
           <div className="mt-6 flex items-center justify-center overflow-hidden">
-            <p className="font-display text-sm md:text-base tracking-[0.28em] uppercase text-white/85 flex">
+            <a
+              href="https://mueez-80.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-display text-sm md:text-base tracking-[0.28em] uppercase text-white/85 hover:text-[#1C69D4] transition-colors flex"
+            >
               {creditChars.map((ch, idx) => (
                 <motion.span
                   key={`${ch}-${idx}`}
@@ -143,7 +148,7 @@ export function Preloader({ ready, onComplete }: PreloaderProps) {
                   {ch}
                 </motion.span>
               ))}
-            </p>
+            </a>
           </div>
         </motion.div>
       )}
