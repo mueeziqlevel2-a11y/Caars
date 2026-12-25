@@ -69,7 +69,7 @@ export function HeroSection({
         {/* Subtle Hero Typography Overlay */}
         <div
           ref={headlineRef}
-          className="pointer-events-none relative z-20 flex h-full flex-col justify-between px-6 md:px-14 pt-20 pb-16"
+          className="pointer-events-none relative z-20 flex h-full flex-col justify-between px-6 md:px-14 pt-20 pb-20"
         >
           <div className="max-w-4xl">
             <p className="font-mono-tech text-[11px] tracking-[0.26em] uppercase text-[#C8C8C8] mb-2">
