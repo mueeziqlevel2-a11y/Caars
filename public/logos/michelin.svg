@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 44" fill="none">
+  <rect x="6" y="10" width="22" height="24" rx="4" fill="#FCE500"/>
+  <path d="M12 28 C12 22 15 16 17 16 C19 16 22 22 22 28" stroke="#27509B" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="17" cy="14" r="2.2" fill="#27509B"/>
+  <text x="38" y="29" fill="#27509B" font-family="Manrope, Arial, sans-serif" font-weight="800" font-size="22" letter-spacing="3">MICHELIN</text>
+</svg>

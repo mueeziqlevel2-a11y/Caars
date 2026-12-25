@@ -1,0 +1,6 @@
+{
+  "name": "BMW M4 Competition — Sheer Driving Precision",
+  "description": "An interactive 3D luxury performance showcase featuring the BMW M4 Competition lineup (G82/G83), real-time anatomy explorer, S58 engine kinematics, and 360° configurator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
